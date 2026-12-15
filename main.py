@@ -1,6 +1,9 @@
 """The Easy Ones First — entry for The Honest Excuse (make.fun).
 
-Writes the one-line excuse to entry.txt in MAKEFUN_OUTPUT_DIR (or /output).
+Writes the one-line excuse to entry.txt in MAKEFUN_OUTPUT_DIR (falling back
+to /output when the variable is unset or empty). The gate accepts UTF-8
+text of 1-280 characters; the entry below is 195 characters with no
+trailing newline, so the file bytes are exactly the line itself.
 """
 import os
 
@@ -12,9 +15,12 @@ TEXT = (
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    if not 1 <= len(TEXT) <= 280:
+        raise ValueError(f"entry text is {len(TEXT)} chars, gate is 1-280")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
 
 
